@@ -1,144 +1,38 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DECKROOM — Trình nghe nhạc</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý sản phẩm thông minh</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-
-<!-- ambient noise layer -->
-<div class="grain"></div>
-
-<div class="app-shell">
-
-  <!-- ============ SIDEBAR ============ -->
+<div class="app">
   <aside class="sidebar" id="sidebar">
-    <div class="brand">
-      <span class="brand-mark">●</span>
-      <div class="brand-text">
-        <strong>DECKROOM</strong>
-        <small>thư viện phát nhạc</small>
-      </div>
-      <button class="icon-btn sidebar-close" id="sidebarClose" title="Đóng" aria-label="Đóng thư viện">✕</button>
-    </div>
-
-    <div class="add-panel">
-      <button class="btn btn-ghost full" id="pickFolderBtn">
-        <span>📁</span> Chọn thư mục nhạc
-      </button>
-      <input type="file" id="folderInput" webkitdirectory multiple accept="audio/*" hidden>
-
-      <div class="url-row">
-        <input type="text" id="urlInput" placeholder="Dán link MP3 hoặc YouTube…" autocomplete="off">
-        <button class="btn btn-solid" id="addUrlBtn">Thêm</button>
-      </div>
-
-      <button class="btn btn-ghost full sheet-sync-btn" id="sheetSyncBtn" title="Lấy bài hát mới nhất từ Google Sheet">
-        <span class="spin-ic">🔄</span> Đồng bộ từ Google Sheet
-      </button>
-
-      <p class="hint" id="addHint">Kéo–thả file .mp3 vào đây cũng được.</p>
-    </div>
-
-    <div class="search-row">
-      <input type="text" id="searchInput" placeholder="Tìm bài hát, ca sĩ…" autocomplete="off">
-      <span class="track-count" id="trackCount">0 bài</span>
-    </div>
-
-    <ol class="playlist" id="playlist"><!-- track items injected --></ol>
-
-    <div class="sidebar-foot">
-      <button class="btn btn-text" id="clearAllBtn">Xoá toàn bộ danh sách</button>
-    </div>
+    <div class="brand"><span class="brand-mark">Q</span><span>QUẢN LÝ PRO<small>PRODUCT & SALES</small></span></div>
+    <nav>
+      <button class="nav active" data-page="dashboard">▦ <span>Tổng quan</span></button>
+      <button class="nav" data-page="products">▣ <span>Sản phẩm</span></button>
+      <button class="nav" data-page="orders">🛒 <span>Đơn hàng</span></button>
+      <button class="nav" data-page="inventory">▤ <span>Kho hàng</span></button>
+      <button class="nav" data-page="reports">▥ <span>Báo cáo</span></button>
+      <button class="nav" data-page="data">⇅ <span>Dữ liệu & sao lưu</span></button>
+    </nav>
+    <div class="sidebar-foot">Phiên bản 1.0 · Lưu trên thiết bị</div>
   </aside>
-
-  <!-- backdrop for mobile sidebar -->
-  <div class="backdrop" id="backdrop"></div>
-
-  <!-- ============ MAIN DECK ============ -->
-  <main class="deck">
-    <header class="deck-top">
-      <button class="icon-btn sidebar-open" id="sidebarOpen" aria-label="Mở thư viện">☰</button>
-      <div class="deck-top-title">
-        <span class="eyebrow">ĐANG PHÁT TỪ</span>
-        <strong id="sourceBadge">— trống —</strong>
-      </div>
-      <div class="deck-top-actions">
-        <button class="pill-btn" id="lyricsBtn" title="Lời bài hát">LỜI</button>
-        <button class="pill-btn" id="bassBtn" title="Bass Boost">BASS</button>
-      </div>
+  <main class="main">
+    <header class="topbar">
+      <button class="mobile-menu" id="mobileMenu">☰</button>
+      <div><div class="eyebrow">HỆ THỐNG QUẢN TRỊ</div><h1 id="pageTitle">Tổng quan</h1></div>
+      <div class="top-actions"><button class="icon-btn" id="themeBtn" title="Đổi giao diện">◐</button><span class="avatar">AD</span></div>
     </header>
-
-    <section class="stage" id="stageVinyl">
-      <div class="vinyl-wrap">
-        <canvas id="visualizer" class="visualizer"></canvas>
-        <div class="vinyl" id="vinyl">
-          <div class="vinyl-grooves"></div>
-          <div class="vinyl-label" id="vinylLabel">
-            <span id="vinylInitial">♪</span>
-          </div>
-          <img id="coverImg" class="vinyl-art" alt="" hidden>
-        </div>
-        <div class="tonearm" id="tonearm"></div>
-      </div>
-
-      <div class="now-playing">
-        <h1 id="trackTitle">Chưa có bài nào</h1>
-        <p id="trackArtist">Thêm nhạc từ thư mục, dán link MP3 hoặc YouTube để bắt đầu</p>
-      </div>
-    </section>
-
-    <section class="stage stage-lyrics" id="stageLyrics" hidden>
-      <div class="lyrics-scroll" id="lyricsScroll">
-        <div class="lyrics-panel" id="lyricsPanel"><!-- injected by JS --></div>
-      </div>
-    </section>
-
-    <section class="transport">
-      <div class="progress-row">
-        <span class="time mono" id="timeCurrent">0:00</span>
-        <input type="range" id="seekBar" class="seek" min="0" max="1000" value="0" step="1">
-        <span class="time mono" id="timeTotal">0:00</span>
-      </div>
-
-      <div class="controls-row">
-        <button class="ctrl-btn" id="shuffleBtn" title="Trộn bài">
-          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M3 5h4l7 7-7 7H3v-2h3l6-6-6-6H3V5zm11 0h4l-2.3 2.3L18 9.6 21 6.6 18 3.6l-2.3 2.3L14 3.9V5zm0 14v-1.1l2.3-2.3L18 18l3-3-3-3-2.3 2.3L14 12.9V19h4z" fill="currentColor"/></svg>
-        </button>
-        <button class="ctrl-btn" id="prevBtn" title="Bài trước">
-          <svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 6h2v12H6zm3.5 6 10-6v12z" fill="currentColor"/></svg>
-        </button>
-        <button class="play-btn" id="playBtn" title="Phát/Tạm dừng">
-          <svg id="playIcon" viewBox="0 0 24 24" width="26" height="26"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
-          <svg id="pauseIcon" viewBox="0 0 24 24" width="26" height="26" hidden><path d="M6 5h4v14H6zm8 0h4v14h-4z" fill="currentColor"/></svg>
-        </button>
-        <button class="ctrl-btn" id="nextBtn" title="Bài kế tiếp">
-          <svg viewBox="0 0 24 24" width="20" height="20"><path d="M16 6h2v12h-2zM4.5 6l10 6-10 6z" fill="currentColor"/></svg>
-        </button>
-        <button class="ctrl-btn" id="repeatBtn" title="Lặp lại">
-          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z" fill="currentColor"/></svg>
-          <span class="repeat-dot" id="repeatDot" hidden></span>
-        </button>
-      </div>
-
-      <div class="volume-row">
-        <button class="icon-btn" id="muteBtn" title="Tắt âm">🔊</button>
-        <input type="range" id="volumeBar" class="seek volume" min="0" max="100" value="80" step="1">
-      </div>
-    </section>
+    <section id="pageContent"></section>
   </main>
 </div>
-
-<audio id="audioPlayer" preload="metadata"></audio>
-<div id="ytPlayerHost" class="yt-host" aria-hidden="true"></div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js"></script>
-<script src="https://www.youtube.com/iframe_api"></script>
-<script src="app.js"></script>
+<div class="toast" id="toast"></div>
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modal"></div>
+</div>
+<script src="js/app.js"></script>
 </body>
 </html>
